@@ -27,6 +27,7 @@ import {
 import { githubAppAuthFromEnv } from "./github-app-auth";
 import { createQaAwareHandle } from "./qa-hook";
 import { createMaintenanceShadowHandle } from "./maintenance-hook";
+import { createReleaseAwareHandle } from "./release-loader";
 import { createLlm, liveModelConfigFromEnv } from "@evokeeper/llm";
 import { JsonlAuditStore, type AuditStore } from "@evokeeper/gateway";
 
@@ -207,6 +208,8 @@ if (isMain) {
   } catch (err) {
     log(`[qa] 语料加载失败，问答钩子停用（分诊不受影响）：${String(err).slice(0, 120)}`);
   }
+  // 线上经验快照加载：按灰度读取 datasets/releases/releases.jsonl 注入 skill/prompt（R1/R3）
+  handle = createReleaseAwareHandle({ handle, log });
   // 维护建议影子钩子：只读生成建议并写入 TraceStep，不修改动作（R1/R2/R3）
   handle = createMaintenanceShadowHandle({ handle, log });
 

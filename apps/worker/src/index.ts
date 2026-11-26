@@ -13,5 +13,6 @@ export * from "./judge";
 export * from "./consolidate";
 export * from "./shadow-replay";
 export * from "./release";
+export * from "./release-store";
 export * from "./candidate-store";
 export * from "./reaction-collector";
