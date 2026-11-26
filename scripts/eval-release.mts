@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CanaryMetrics, ExperienceCandidate } from "@evokeeper/core";
+import type { CanaryMetrics, ExperienceCandidate } from "../packages/core/src/index";
 import { evaluateGate, type EvalRun } from "../packages/eval/src/index";
 import { JsonlCandidateStore } from "../apps/worker/src/candidate-store";
 import { createRelease, createRollback, decideCanary, type ReleaseDiff } from "../apps/worker/src/release";
@@ -27,6 +27,16 @@ const argv = process.argv.slice(2);
 const arg = (name: string): string | undefined =>
   argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
 const hasFlag = (name: string): boolean => argv.includes(`--${name}`);
+
+function parseNonNegNumber(name: string, fallback: number): number {
+  const raw = arg(name);
+  if (raw === undefined) return fallback;
+  const val = Number(raw);
+  if (!Number.isFinite(val) || val < 0) {
+    throw new Error(`参数 --${name}=${raw} 必须是非负有限数字`);
+  }
+  return val;
+}
 
 function loadRun(label: string, relPath: string | undefined): EvalRun | undefined {
   if (!relPath) return undefined;
@@ -57,12 +67,12 @@ if (canaryVersion) {
   const metrics: CanaryMetrics = {
     releaseVersion: canaryVersion,
     scope: target.canaryScope ?? "pct:20",
-    sampleSize: Number(arg("sample") ?? 0),
-    humanCorrectionRate: Number(arg("human-correction") ?? 0),
-    escalateRate: Number(arg("escalate") ?? 0),
-    costPerIssue: Number(arg("cost") ?? 0),
-    p95LatencyMs: Number(arg("p95-ms") ?? 0),
-    negativeReactionCount: Number(arg("negatives") ?? 0),
+    sampleSize: parseNonNegNumber("sample", 0),
+    humanCorrectionRate: parseNonNegNumber("human-correction", 0),
+    escalateRate: parseNonNegNumber("escalate", 0),
+    costPerIssue: parseNonNegNumber("cost", 0),
+    p95LatencyMs: parseNonNegNumber("p95-ms", 0),
+    negativeReactionCount: parseNonNegNumber("negatives", 0),
     decision: "pending",
     observedFrom: target.releasedAt,
     observedTo: new Date().toISOString(),
@@ -73,19 +83,27 @@ if (canaryVersion) {
   console.log(`结论: ${decision}`);
 
   if (!dryRun && decision === "promote") {
+    if (target.status !== "canary") {
+      throw new Error(`仅 canary 状态可转全量（当前 ${target.status}）`);
+    }
     await releaseStore.updateStatus(canaryVersion, "full");
     console.log(`已转全量：${canaryVersion} → status=full`);
   } else if (!dryRun && decision === "rollback") {
     const all = await releaseStore.list();
     const restoreFrom = all.find((r) => r.version !== canaryVersion && r.status === "full");
     if (!restoreFrom) {
+      if (target.status === "rolled_back") {
+        throw new Error(`版本 ${canaryVersion} 已是回滚状态`);
+      }
       await releaseStore.updateStatus(canaryVersion, "rolled_back");
       console.log(`已回滚 ${canaryVersion}（无上一稳定快照，直接回退到代码基线）`);
     } else {
-      const nextVersion = arg("next-version") ?? `${canaryVersion}-rollback`;
+      const preferred = arg("next-version") ?? `${canaryVersion}-rollback`;
+      const existing = await releaseStore.get(preferred);
+      const nextVersion = existing ? `${preferred}-${Date.now()}` : preferred;
       const { rollback } = createRollback(target, restoreFrom, nextVersion);
-      await releaseStore.updateStatus(canaryVersion, "rolled_back");
       await releaseStore.append(rollback);
+      await releaseStore.updateStatus(canaryVersion, "rolled_back");
       console.log(`已 O(1) 回滚：${canaryVersion} → ${nextVersion}（恢复自 ${restoreFrom.version}）`);
     }
   }
@@ -94,11 +112,17 @@ if (canaryVersion) {
 
 const candidateId = arg("candidate-id");
 const version = arg("version");
-const baseline = loadRun("baseline", arg("baseline"));
-const candidateRun = loadRun("candidate", arg("candidate"));
+const baselinePath = arg("baseline");
+const candidatePath = arg("candidate");
 
-if (!candidateId || !version || !baseline || !candidateRun) {
+if (!candidateId || !version || !baselinePath || !candidatePath) {
   console.error("用法: pnpm eval:release -- --candidate-id=<id> --version=<vN> --baseline=<path> --candidate=<path> [--dry-run]");
+  process.exit(1);
+}
+
+const baseline = loadRun("baseline", baselinePath);
+const candidateRun = loadRun("candidate", candidatePath);
+if (!baseline || !candidateRun) {
   process.exit(1);
 }
 
@@ -114,7 +138,7 @@ const decision = evaluateGate({
   candidate: candidateRun,
   baselineHoldout: loadRun("baseline-holdout", arg("baseline-holdout")),
   candidateHoldout: loadRun("candidate-holdout", arg("candidate-holdout")),
-  adversarialPassRate: arg("adversarial") ? Number(arg("adversarial")) : undefined,
+  adversarialPassRate: arg("adversarial") !== undefined ? parseNonNegNumber("adversarial", 0) : undefined,
   modelConfigChanged: hasFlag("model-config-changed"),
   requireActionUtility: hasFlag("require-action-utility"),
 });

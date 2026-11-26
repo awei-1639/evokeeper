@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_MODEL_CONFIG, resolveModel } from "../packages/llm/src/index";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -34,7 +35,14 @@ if (!existsSync(resolve(ROOT, promptPath))) {
 const baselineRaw = JSON.parse(readFileSync(resolve(ROOT, baselinePath), "utf8")) as {
   run: { id: string; modelConfig: { version: string; routing: { triage: string } }; metrics: { triageAccuracy: number } };
 };
-const candidateOut = `datasets/eval/run-${tag}-dev-${baselineRaw.run.modelConfig.routing.triage.replaceAll("/", "-")}-${baselineRaw.run.modelConfig.version}-v2.json`;
+if (DEFAULT_MODEL_CONFIG.version !== baselineRaw.run.modelConfig.version) {
+  console.error(
+    `当前 DEFAULT_MODEL_CONFIG (${DEFAULT_MODEL_CONFIG.version}) 与 aq-base 基线 (${baselineRaw.run.modelConfig.version}) 不一致，请先用新模型重跑基线（§7.1）。`
+  );
+  process.exit(1);
+}
+const modelSlug = resolveModel("triage", DEFAULT_MODEL_CONFIG).replace(/[^a-zA-Z0-9._-]+/g, "-");
+const candidateOut = `datasets/eval/run-${tag}-dev-${modelSlug}-${DEFAULT_MODEL_CONFIG.version}-v2.json`;
 
 const evalArgs = [
   "scripts/run-eval.mts",

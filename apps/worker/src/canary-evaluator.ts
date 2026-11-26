@@ -115,13 +115,16 @@ export async function evaluateActiveCanaries(opts: {
     } else if (opts.apply && decision === "rollback") {
       const latestAll = await opts.releaseStore.list();
       const restoreFrom = latestAll.find((r) => r.version !== release.version && r.status === "full");
-      await opts.releaseStore.updateStatus(release.version, "rolled_back");
       if (restoreFrom) {
-        const nextVersion = `${release.version}-rollback`;
+        const preferred = `${release.version}-rollback`;
+        const nextVersion = (await opts.releaseStore.get(preferred))
+          ? `${preferred}-${Date.now()}`
+          : preferred;
         const { rollback } = createRollback(release, restoreFrom, nextVersion, opts.now);
         await opts.releaseStore.append(rollback);
         rollbackVersion = nextVersion;
       }
+      await opts.releaseStore.updateStatus(release.version, "rolled_back");
       applied = true;
     }
 

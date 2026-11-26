@@ -20,7 +20,7 @@ import { judgeTrace } from "../apps/worker/src/judge";
 import { scanReactions, type ProcessedIssue } from "../apps/worker/src/reaction-collector";
 import { evaluateActiveCanaries } from "../apps/worker/src/canary-evaluator";
 import { DEFAULT_RELEASES_PATH, JsonlReleaseStore } from "../apps/worker/src/release-store";
-import type { JudgedTrace } from "@evokeeper/core";
+import type { JudgedTrace } from "../packages/core/src/index";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -30,7 +30,9 @@ const OUT_FILE = resolve(ROOT, "datasets/judged/judged.jsonl");
 const envText = readFileSync(resolve(ROOT, ".env.local"), "utf8");
 for (const line of envText.split("\n")) {
   const m = /^([A-Z_]+)\s*=\s*([^#]*?)\s*(?:#.*)?$/.exec(line.trim());
-  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
+  const key = m?.[1];
+  const val = m?.[2];
+  if (key && val !== undefined && !process.env[key]) process.env[key] = val.trim();
 }
 if (!process.env.GITHUB_TOKEN) {
   console.error("缺少 GITHUB_TOKEN");
@@ -78,6 +80,7 @@ const judgedList: JudgedTrace[] = [];
 const lines: string[] = [];
 for (let i = 0; i < traces.length; i++) {
   const trace = traces[i];
+  if (!trace) continue;
   const signals = scans[i]?.signals ?? [];
   const judged = judgeTrace(trace, signals);
   verdicts[judged.verdict]++;
@@ -97,6 +100,9 @@ console.log(
 
 const releasesFile = resolve(ROOT, DEFAULT_RELEASES_PATH);
 const applyCanary = argv.includes("--apply-canary");
+if (applyCanary && Number.isFinite(LIMIT)) {
+  throw new Error("--apply-canary 不能与 --limit 截断扫描同时使用，以免局部样本误触发灰度裁决");
+}
 if (existsSync(releasesFile)) {
   const summaries = await evaluateActiveCanaries({
     releaseStore: new JsonlReleaseStore(releasesFile),
