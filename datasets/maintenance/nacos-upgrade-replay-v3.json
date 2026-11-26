@@ -1,0 +1,141 @@
+{
+  "datasetVersion": "nacos-upgrade-replay-v3",
+  "asOf": "2026-11-19T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "public-docker-521",
+      "group": "new-public",
+      "reported": "从 3.0.2 升到 3.2.4，openGauss 部署启动时出现命名空间迁移预检错误。",
+      "issue": { "title": "3.0.2升级3.2.4opengauss报错[migrate] config_info namespace migrate pre check failed", "body": "Nacos failed to start." },
+      "expected": { "route": "upgrade-incident", "status": "needs-review", "guidanceIds": [], "reported": { "from": "3.0.2", "to": "3.2.4" } },
+      "rationale": "两个服务端版本都在标题中。故障已发生，且 openGauss 不能当成 PostgreSQL 套用建议。",
+      "sources": ["https://github.com/nacos-group/nacos-docker/issues/521"]
+    },
+    {
+      "id": "public-plugin-179",
+      "group": "new-public",
+      "reported": "升级 v3.2.4 后发现插件的外置数据库表定义缺字段。",
+      "issue": { "title": "升级v3.2.4后mysql数据库表需要同步兼容", "body": "中his_config_info 缺少 v3.2.4 字段（publish_type、gray_name、ext_info）" },
+      "expected": { "route": "upgrade-incident", "status": "needs-review", "guidanceIds": [], "reported": { "to": "3.2.4" } },
+      "rationale": "报告的是已有环境的 schema 缺项。正文链接指向 MSSQL 定义而标题提到 MySQL，具体存储须人工核对。",
+      "sources": ["https://github.com/nacos-group/nacos-plugin/issues/179"]
+    },
+    {
+      "id": "public-k8s-516",
+      "group": "new-public",
+      "reported": "在 Kubernetes 部署 Nacos 3.2.2 后控制台页面打不开，旧版 3.0.1 曾正常。",
+      "issue": { "title": "nacos 3.2.2 部署后前端页面打不开", "body": "3.0.1正常。3.2.2部署后前端打不开" },
+      "expected": { "route": "deployment", "status": "needs-review", "guidanceIds": [], "reported": { "serverVersion": "3.2.2" } },
+      "rationale": "标题和正文描述当前部署与历史对照，未说明是原实例升级。不能把旧版当作升级源版本。",
+      "sources": ["https://github.com/nacos-group/nacos-k8s/issues/516"]
+    },
+    {
+      "id": "public-k8s-537",
+      "group": "new-public",
+      "reported": "默认 Helm chart 部署 3.2.4 集群，内置存储环境启动不稳定。",
+      "issue": { "title": "Nacos 3.x cluster with embedded storage fails to start with default chart values", "body": "Nacos v3.2.4, Kubernetes v1.35 (local single-node cluster):\n\n```bash\nhelm install nacos ./helm\n```" },
+      "expected": { "route": "deployment", "status": "needs-review", "guidanceIds": [], "reported": { "serverVersion": "3.2.4", "storage": "embedded" } },
+      "rationale": "Helm chart 和启动故障指向部署。Kubernetes 的版本不能拿来判定 Nacos 升级路径。",
+      "sources": ["https://github.com/nacos-group/nacos-k8s/issues/537"]
+    },
+    {
+      "id": "public-nacos-13854",
+      "group": "new-public",
+      "reported": "准备升级 Spring Cloud Nacos，咨询 3.0.3 客户端能否继续和 2.x 服务端配合。",
+      "issue": { "title": "请问低版本服务端是否支持高版本客户端？", "body": "客户端与服务端是否兼容无非就是相应的API是否支持，会不会出现使用过程中高版本客户端3.0.3用了服务端2.x中不存在的API？" },
+      "expected": { "route": "client-compatibility", "status": "needs-review", "guidanceIds": [] },
+      "rationale": "询问的是跨版本客户端兼容性。客户端版本不能解释成服务端的目标版本。",
+      "sources": ["https://github.com/alibaba/nacos/issues/13854"]
+    },
+    {
+      "id": "public-nacos-13714",
+      "group": "new-public",
+      "reported": "只有标题，询问从 2.1.0 升到 2.1.2 需要注意什么。",
+      "issue": { "title": "nacos-server从2.1.0升级到2.1.2需要注意什么", "body": "如题" },
+      "expected": { "route": "upgrade-plan", "status": "needs-review", "guidanceIds": [], "reported": { "from": "2.1.0", "to": "2.1.2" } },
+      "rationale": "这是明确的升级前咨询。目标超出证据目录，仍应识别意图和版本，再交人工查对应手册。",
+      "sources": ["https://github.com/alibaba/nacos/issues/13714"]
+    },
+    {
+      "id": "public-nacos-14045",
+      "group": "new-public",
+      "reported": "准备把服务迁到测试过的 Nacos 3.1.0，上生产前询问是否应该选 3.1.1。",
+      "issue": { "title": "目前打算上生产，集群模式，用哪个版本", "body": "版本目前测试环境装了3.1.0，老的业务模块，1.4.2的nacos-client对接新版本，配置中心和注册中心验证了都正常，打算迁移到新的3.1.0版本，\n但是看到了3.1.0有bug修复分支，需要升级到3.1.1吗" },
+      "expected": { "route": "upgrade-plan", "status": "needs-review", "guidanceIds": [], "reported": { "to": "3.1.1" } },
+      "rationale": "讨论的是生产部署前的服务端版本选择。候选目标超出覆盖，测试环境版本不等于当前生产版本。",
+      "sources": ["https://github.com/alibaba/nacos/issues/14045"]
+    },
+    {
+      "id": "public-discussion-15904",
+      "group": "new-public",
+      "reported": "团队评估升级到 3.3.0，主要想知道正式版发布日期。",
+      "issue": { "title": "Expected release date for Nacos 3.3.0 GA?", "body": "We are evaluating an upgrade to Nacos 3.3.0." },
+      "expected": { "route": "manual-review", "status": "needs-review", "guidanceIds": [] },
+      "rationale": "主要问题是发布日程，没有请求升级步骤。",
+      "sources": ["https://github.com/alibaba/nacos/discussions/15904"]
+    },
+    {
+      "id": "public-setup-27",
+      "group": "new-public",
+      "reported": "提议为 nacos-setup 增加数据库 schema 命令，覆盖升级和全新安装。",
+      "issue": { "title": "Database schema (db-schema): one-shot SQL for upgrades", "body": "When Nacos is upgraded or installed fresh and the database schema changes, the idea is to avoid hunting for scripts in different places." },
+      "expected": { "route": "manual-review", "status": "needs-review", "guidanceIds": [] },
+      "rationale": "这是功能提案，出现 install 或升级字样也不等于在报告一个实际部署。",
+      "sources": ["https://github.com/nacos-group/nacos-setup/issues/27"]
+    },
+    {
+      "id": "public-aliyun-619569",
+      "group": "new-public",
+      "reported": "咨询从 Nacos 2.0.3 升级到当时的最新版本，没有明确部署模式和目标版本。",
+      "issue": { "title": "请问如何将nacos2.0.3升级至当前最新版本?", "body": "" },
+      "expected": { "route": "upgrade-plan", "status": "needs-info", "guidanceIds": [], "reported": { "from": "2.0.3" }, "nextStepIncludes": "目标版本", "nextStepExcludes": ["当前版本"] },
+      "rationale": "保留已有源版本。需要用户确认目标，不能将发布至今的某一版本默认为用户所指的最新版本。",
+      "sources": ["https://developer.aliyun.com/ask/619569"]
+    },
+    {
+      "id": "docs-postgres-compact",
+      "group": "docs-derived",
+      "reported": "根据官方 3.2.2 PostgreSQL 专项检查编写紧凑式中文咨询。",
+      "issue": { "title": "Nacos3.2.1升3.2.2要留意哪些数据库变化？", "body": "PostgreSQL 15 作为外置存储。" },
+      "expected": { "route": "upgrade-plan", "status": "draft", "guidanceIds": ["nacos-3.2-schema-check", "nacos-3.2.2-postgresql-tenant-id"], "reported": { "from": "3.2.1", "to": "3.2.2", "storage": "postgresql" } },
+      "rationale": "紧凑写法已经提供升级路径与存储，询问的是升级前的检查。",
+      "sources": ["https://nacos.io/docs/v3.2/manual/admin/upgrading/"]
+    },
+    {
+      "id": "docs-postgres-in-place",
+      "group": "docs-derived",
+      "reported": "根据官方升级表编写使用 in-place move 表达的英文咨询。",
+      "issue": { "title": "Is an in-place move from 3.2.1 to 3.2.2 supported?", "body": "Nacos Server. Backend is PostgreSQL 16." },
+      "expected": { "route": "upgrade-plan", "status": "draft", "guidanceIds": ["nacos-3.2-schema-check", "nacos-3.2.2-postgresql-tenant-id"], "reported": { "from": "3.2.1", "to": "3.2.2", "storage": "postgresql" } },
+      "rationale": "原文明确产品、版本路径和存储，虽未使用 upgrade 一词仍是升级可行性咨询。",
+      "sources": ["https://nacos.io/en/docs/v3.2/manual/admin/upgrading/"]
+    },
+    {
+      "id": "docs-mysql-upgrade",
+      "group": "docs-derived",
+      "reported": "根据官方升级表编写完整英文 MySQL 升级前咨询。",
+      "issue": { "title": "Planning to upgrade Nacos from 3.2.2 to 3.2.3", "body": "Database: MySQL" },
+      "expected": { "route": "upgrade-plan", "status": "draft", "guidanceIds": ["nacos-3.2-schema-check"], "reported": { "from": "3.2.2", "to": "3.2.3", "storage": "mysql" } },
+      "rationale": "正常升级咨询应产生通用 schema 提醒，无 PostgreSQL 专项检查。",
+      "sources": ["https://nacos.io/en/docs/v3.2/manual/admin/upgrading/"]
+    },
+    {
+      "id": "docs-cluster-324",
+      "group": "docs-derived",
+      "reported": "根据 3.2.4 发行说明编写滚动升级前检查请求。",
+      "issue": { "title": "计划滚动升级 Nacos 服务端，应该先核对什么？", "body": "当前服务端版本：3.2.2\n目标服务端版本：3.2.4\n数据库：MySQL" },
+      "expected": { "route": "upgrade-plan", "status": "draft", "guidanceIds": ["nacos-3.2-schema-check", "nacos-3.2.4-upgrade-checks"], "reported": { "from": "3.2.2", "to": "3.2.4", "storage": "mysql" } },
+      "rationale": "目标补丁要求额外核对集群和数据库升级条件。",
+      "sources": ["https://nacos.io/docs/v3.2/manual/admin/upgrading/", "https://github.com/alibaba/nacos/releases/tag/3.2.4"]
+    },
+    {
+      "id": "docs-major-version-hop",
+      "group": "docs-derived",
+      "reported": "根据官方中间版本升级要求编写口语化直升问题。",
+      "issue": { "title": "Nacos 1.4.8 有没有办法直接切到 3.2.4？", "body": "现有版本：1.4.8\n目标版本：3.2.4" },
+      "expected": { "route": "upgrade-plan", "status": "draft", "guidanceIds": ["nacos-3.2-upgrade-from-0-or-1"], "reported": { "from": "1.4.8", "to": "3.2.4" } },
+      "rationale": "把口语切换目标视作服务端升级咨询，列出官方中间版本要求。",
+      "sources": ["https://nacos.io/docs/v3.2/manual/admin/upgrading/"]
+    }
+  ]
+}

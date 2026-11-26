@@ -67,6 +67,19 @@ pnpm --filter @evokeeper/web dev                # → http://localhost:3000
 pnpm --filter @evokeeper/agent dev              # → http://localhost:8787/webhook
 ```
 
+## 维护建议预览
+
+在本地对照 Nacos 3.2 升级资料生成待审核建议，输出适用条件、出处和待确认信息。详见[维护者工作流设计](docs/maintenance-workflow.md)。
+
+```bash
+pnpm maintenance:preview --from=3.2.1 --to=3.2.2 --storage=postgresql
+pnpm maintenance:preview --issue=issue.json
+pnpm --silent maintenance:replay
+pnpm --silent maintenance:replay --version=v4
+```
+
+上线前可用 `maintenance:sample` 在本地回放公开 issue 原文，查看草稿覆盖和需要复核的分流。[抽样方法及报告](docs/maintenance-workflow.md#上线前的公开-issue-抽样)
+
 ## 当前状态（对照计划书 W1-W10）
 
 - [x] Monorepo 骨架 + 领域类型（packages/core）

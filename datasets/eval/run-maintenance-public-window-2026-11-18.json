@@ -1,0 +1,1045 @@
+{
+  "repo": "alibaba/nacos",
+  "routingVersion": "nacos-issue-routing-v3",
+  "catalogVersion": "nacos-upgrade-2026-11-18",
+  "asOf": "2026-11-18T16:00:00.000Z",
+  "total": 100,
+  "upgradeMentions": 12,
+  "reviewCandidates": 29,
+  "drafts": 0,
+  "routes": {
+    "manual-review": 73,
+    "deployment": 19,
+    "upgrade-incident": 5,
+    "client-compatibility": 3
+  },
+  "rows": [
+    {
+      "number": 16062,
+      "url": "https://github.com/alibaba/nacos/issues/16062",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16061,
+      "url": "https://github.com/alibaba/nacos/issues/16061",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16057,
+      "url": "https://github.com/alibaba/nacos/issues/16057",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16053,
+      "url": "https://github.com/alibaba/nacos/issues/16053",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16052,
+      "url": "https://github.com/alibaba/nacos/issues/16052",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16051,
+      "url": "https://github.com/alibaba/nacos/issues/16051",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16049,
+      "url": "https://github.com/alibaba/nacos/issues/16049",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16048,
+      "url": "https://github.com/alibaba/nacos/issues/16048",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16047,
+      "url": "https://github.com/alibaba/nacos/issues/16047",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16043,
+      "url": "https://github.com/alibaba/nacos/issues/16043",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16044,
+      "url": "https://github.com/alibaba/nacos/issues/16044",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "storage": "postgresql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 16046,
+      "url": "https://github.com/alibaba/nacos/issues/16046",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16045,
+      "url": "https://github.com/alibaba/nacos/issues/16045",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16039,
+      "url": "https://github.com/alibaba/nacos/issues/16039",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16038,
+      "url": "https://github.com/alibaba/nacos/issues/16038",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16037,
+      "url": "https://github.com/alibaba/nacos/issues/16037",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "storage": "mysql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 16036,
+      "url": "https://github.com/alibaba/nacos/issues/16036",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16034,
+      "url": "https://github.com/alibaba/nacos/issues/16034",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "upgrade-incident",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16028,
+      "url": "https://github.com/alibaba/nacos/issues/16028",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16025,
+      "url": "https://github.com/alibaba/nacos/issues/16025",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16023,
+      "url": "https://github.com/alibaba/nacos/issues/16023",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16022,
+      "url": "https://github.com/alibaba/nacos/issues/16022",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16021,
+      "url": "https://github.com/alibaba/nacos/issues/16021",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16018,
+      "url": "https://github.com/alibaba/nacos/issues/16018",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16012,
+      "url": "https://github.com/alibaba/nacos/issues/16012",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "client-compatibility",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16011,
+      "url": "https://github.com/alibaba/nacos/issues/16011",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16010,
+      "url": "https://github.com/alibaba/nacos/issues/16010",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16009,
+      "url": "https://github.com/alibaba/nacos/issues/16009",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16008,
+      "url": "https://github.com/alibaba/nacos/issues/16008",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "storage": "mysql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 16005,
+      "url": "https://github.com/alibaba/nacos/issues/16005",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 16004,
+      "url": "https://github.com/alibaba/nacos/issues/16004",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.3.0"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 16003,
+      "url": "https://github.com/alibaba/nacos/issues/16003",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.3.0"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 16000,
+      "url": "https://github.com/alibaba/nacos/issues/16000",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15990,
+      "url": "https://github.com/alibaba/nacos/issues/15990",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15988,
+      "url": "https://github.com/alibaba/nacos/issues/15988",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15987,
+      "url": "https://github.com/alibaba/nacos/issues/15987",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.2.4",
+        "storage": "mysql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15986,
+      "url": "https://github.com/alibaba/nacos/issues/15986",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.2.4",
+        "storage": "mysql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15985,
+      "url": "https://github.com/alibaba/nacos/issues/15985",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.1.2"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15980,
+      "url": "https://github.com/alibaba/nacos/issues/15980",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15978,
+      "url": "https://github.com/alibaba/nacos/issues/15978",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15975,
+      "url": "https://github.com/alibaba/nacos/issues/15975",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15973,
+      "url": "https://github.com/alibaba/nacos/issues/15973",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15970,
+      "url": "https://github.com/alibaba/nacos/issues/15970",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15969,
+      "url": "https://github.com/alibaba/nacos/issues/15969",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15968,
+      "url": "https://github.com/alibaba/nacos/issues/15968",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15967,
+      "url": "https://github.com/alibaba/nacos/issues/15967",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15965,
+      "url": "https://github.com/alibaba/nacos/issues/15965",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15964,
+      "url": "https://github.com/alibaba/nacos/issues/15964",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15962,
+      "url": "https://github.com/alibaba/nacos/issues/15962",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15956,
+      "url": "https://github.com/alibaba/nacos/issues/15956",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15954,
+      "url": "https://github.com/alibaba/nacos/issues/15954",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15953,
+      "url": "https://github.com/alibaba/nacos/issues/15953",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15949,
+      "url": "https://github.com/alibaba/nacos/issues/15949",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15947,
+      "url": "https://github.com/alibaba/nacos/issues/15947",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15946,
+      "url": "https://github.com/alibaba/nacos/issues/15946",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15945,
+      "url": "https://github.com/alibaba/nacos/issues/15945",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15939,
+      "url": "https://github.com/alibaba/nacos/issues/15939",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15935,
+      "url": "https://github.com/alibaba/nacos/issues/15935",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15931,
+      "url": "https://github.com/alibaba/nacos/issues/15931",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "client-compatibility",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15930,
+      "url": "https://github.com/alibaba/nacos/issues/15930",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15929,
+      "url": "https://github.com/alibaba/nacos/issues/15929",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15928,
+      "url": "https://github.com/alibaba/nacos/issues/15928",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15922,
+      "url": "https://github.com/alibaba/nacos/issues/15922",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15921,
+      "url": "https://github.com/alibaba/nacos/issues/15921",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15918,
+      "url": "https://github.com/alibaba/nacos/issues/15918",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15915,
+      "url": "https://github.com/alibaba/nacos/issues/15915",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15911,
+      "url": "https://github.com/alibaba/nacos/issues/15911",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15906,
+      "url": "https://github.com/alibaba/nacos/issues/15906",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "upgrade-incident",
+      "status": "needs-review",
+      "reported": {
+        "to": "2.0.3"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15903,
+      "url": "https://github.com/alibaba/nacos/issues/15903",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15902,
+      "url": "https://github.com/alibaba/nacos/issues/15902",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15900,
+      "url": "https://github.com/alibaba/nacos/issues/15900",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15899,
+      "url": "https://github.com/alibaba/nacos/issues/15899",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15897,
+      "url": "https://github.com/alibaba/nacos/issues/15897",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15896,
+      "url": "https://github.com/alibaba/nacos/issues/15896",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15885,
+      "url": "https://github.com/alibaba/nacos/issues/15885",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15883,
+      "url": "https://github.com/alibaba/nacos/issues/15883",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15878,
+      "url": "https://github.com/alibaba/nacos/issues/15878",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15876,
+      "url": "https://github.com/alibaba/nacos/issues/15876",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15872,
+      "url": "https://github.com/alibaba/nacos/issues/15872",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15870,
+      "url": "https://github.com/alibaba/nacos/issues/15870",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15868,
+      "url": "https://github.com/alibaba/nacos/issues/15868",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15866,
+      "url": "https://github.com/alibaba/nacos/issues/15866",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15861,
+      "url": "https://github.com/alibaba/nacos/issues/15861",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15859,
+      "url": "https://github.com/alibaba/nacos/issues/15859",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15857,
+      "url": "https://github.com/alibaba/nacos/issues/15857",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15855,
+      "url": "https://github.com/alibaba/nacos/issues/15855",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15853,
+      "url": "https://github.com/alibaba/nacos/issues/15853",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15851,
+      "url": "https://github.com/alibaba/nacos/issues/15851",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "upgrade-incident",
+      "status": "needs-review",
+      "reported": {
+        "storage": "postgresql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15850,
+      "url": "https://github.com/alibaba/nacos/issues/15850",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "upgrade-incident",
+      "status": "needs-review",
+      "reported": {
+        "storage": "postgresql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15847,
+      "url": "https://github.com/alibaba/nacos/issues/15847",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15846,
+      "url": "https://github.com/alibaba/nacos/issues/15846",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15844,
+      "url": "https://github.com/alibaba/nacos/issues/15844",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15838,
+      "url": "https://github.com/alibaba/nacos/issues/15838",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15837,
+      "url": "https://github.com/alibaba/nacos/issues/15837",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15836,
+      "url": "https://github.com/alibaba/nacos/issues/15836",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {
+        "serverVersion": "3.2.4",
+        "storage": "mysql"
+      },
+      "guidanceIds": []
+    },
+    {
+      "number": 15831,
+      "url": "https://github.com/alibaba/nacos/issues/15831",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15823,
+      "url": "https://github.com/alibaba/nacos/issues/15823",
+      "upgradeMention": true,
+      "reviewCandidate": true,
+      "route": "upgrade-incident",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15821,
+      "url": "https://github.com/alibaba/nacos/issues/15821",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "deployment",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15818,
+      "url": "https://github.com/alibaba/nacos/issues/15818",
+      "upgradeMention": false,
+      "reviewCandidate": false,
+      "route": "manual-review",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    },
+    {
+      "number": 15812,
+      "url": "https://github.com/alibaba/nacos/issues/15812",
+      "upgradeMention": false,
+      "reviewCandidate": true,
+      "route": "client-compatibility",
+      "status": "needs-review",
+      "reported": {},
+      "guidanceIds": []
+    }
+  ]
+}

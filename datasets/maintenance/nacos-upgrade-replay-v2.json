@@ -1,0 +1,321 @@
+{
+  "datasetVersion": "nacos-upgrade-replay-v2",
+  "asOf": "2026-11-18T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "nacos-15275",
+      "group": "rule-source",
+      "reported": "从 3.2.1 升级 Docker 到 3.2.2，使用 PostgreSQL。报告已出现 tenant_id 校验失败，并指出迁移文件未打入镜像。",
+      "issue": {
+        "title": "Docker image v3.2.2: pg-upgrade-null-tenant-id.sql missing from container, causing startup crash",
+        "body": "Users upgrading from 3.2.1 to 3.2.2 with PostgreSQL experience a startup crash:"
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "upgrade-incident",
+        "reported": {
+          "from": "3.2.1",
+          "to": "3.2.2",
+          "storage": "postgresql"
+        }
+      },
+      "rationale": "这是已经出现启动故障的规则来源，需把版本、存储和报错交给故障排查。对应的升级前检查用人工对照另外验证。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/15275",
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    },
+    {
+      "id": "nacos-13562",
+      "group": "historical",
+      "reported": "线上为 2.1.2，正在调研 3.x，询问能否平滑升级，尚未指定目标补丁。",
+      "issue": {
+        "title": "Nacos server 能从平滑 2.1 升级到 3.0 吗？",
+        "body": "我们线上使用的是 Nacos 2.1.2 版本，正在调研社区的 3.x 版本，想咨询下，能支持平滑升级吗？没有找到很完善的文档"
+      },
+      "expected": {
+        "status": "needs-info",
+        "guidanceIds": [],
+        "nextStepIncludes": "目标版本",
+        "nextStepExcludes": [
+          "当前版本"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "2.1.2",
+          "to": "3.0"
+        }
+      },
+      "rationale": "维护者回复链接到升级手册。对要求按补丁匹配证据的预览，原帖只需要补充目标版本。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/13562",
+        "https://github.com/alibaba/nacos/issues/13562#issuecomment-3006753155"
+      ]
+    },
+    {
+      "id": "nacos-14699",
+      "group": "historical",
+      "reported": "三节点从 2.2.0 滚动升级到 2.4.3，在重新选主时出现 RocksDB 异常。",
+      "issue": {
+        "title": "无法从2.2.0 滚动升级到2.4.3, 存在兼容性问题",
+        "body": "集群3个节点, 从2.2.0逐台升级到2.4.3, 重新选主时出现异常:"
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "upgrade-incident",
+        "reported": {
+          "from": "2.2.0",
+          "to": "2.4.3"
+        }
+      },
+      "rationale": "目标版本超出覆盖。维护者随后追问是否确认存在版本不兼容，提示应接续排查，不能把猜测当结论。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/14699",
+        "https://github.com/alibaba/nacos/issues/14699#issuecomment-4109251848"
+      ]
+    },
+    {
+      "id": "nacos-14890",
+      "group": "historical",
+      "reported": "询问升级至 3.0 后是否必须开启鉴权，以及现有 2.x 客户端 SDK 是否需要升级。",
+      "issue": {
+        "title": "2.x升级到3.0的问题",
+        "body": "3.0是必须要开启鉴权吗， 如果升级到3.x，开发（客户端）那客服是否需要升级sdk，用原先2.x可以吗"
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "client-compatibility"
+      },
+      "rationale": "问题集中在 3.0 的鉴权和客户端兼容。维护者解释了默认鉴权行为，补填服务端补丁号仍无法让 3.2 升级预览覆盖该问题。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/14890",
+        "https://github.com/alibaba/nacos/issues/14890#issuecomment-4211073357"
+      ]
+    },
+    {
+      "id": "nacos-15342",
+      "group": "historical",
+      "reported": "用 Docker Compose 部署 Nacos 3.2.2 和 PostgreSQL，启动时报告配置表缺失。复现以启动部署开始，原帖未描述旧服务或升级过程。",
+      "issue": {
+        "title": "docker 部署 nacos-3.2.2，使用 postgres:16-alpine 数据库，启动失败",
+        "body": "Even after importing `pg-schema.sql`, the application still reports `relation \"config_info_beta\" does not exist`."
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "deployment",
+        "reported": {
+          "serverVersion": "3.2.2",
+          "storage": "postgresql"
+        }
+      },
+      "rationale": "维护者建议检查建表脚本和插件来源。本样本应转部署排查，追问旧版本会预设存在升级。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/15342",
+        "https://github.com/alibaba/nacos/issues/15342#issuecomment-4665676343"
+      ]
+    },
+    {
+      "id": "nacos-15567",
+      "group": "historical",
+      "reported": "已从 2.1.2 升级到 3.2.3，使用 MySQL。实例健康且 API 阈值正常，控制台却显示触发保护阈值。",
+      "issue": {
+        "title": "[Bug] 3.2.3 服务列表误显示「触发保护阈值」标签 (protectThreshold=0, ephemeral=true, 全部健康)",
+        "body": "- 升级路径: v2.1.2 → v3.2.3\n- 数据库: MySQL"
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "upgrade-incident",
+        "reported": {
+          "from": "2.1.2",
+          "to": "3.2.3",
+          "storage": "mysql"
+        }
+      },
+      "rationale": "已经完成升级，报告的是控制台显示异常，后续有人认领修复。升级前 schema 提醒与要处理的症状无直接关系。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/15567",
+        "https://github.com/alibaba/nacos/issues/15567#issuecomment-5100766318"
+      ]
+    },
+    {
+      "id": "nacos-15613",
+      "group": "historical",
+      "reported": "Docker 从 2.0.4 升到 2.5.3 后无法访问用户列表，其他页面可用。",
+      "issue": {
+        "title": "nacos 的docker版本从nacos/nacos-server:v2.0.4升级到nacos/nacos-server:v2.5.3之后，其它列表访问正常，无法访问用户列表",
+        "body": ""
+      },
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "route": "upgrade-incident",
+        "reported": {
+          "from": "2.0.4",
+          "to": "2.5.3"
+        }
+      },
+      "rationale": "目标版本超出覆盖。报告人后来确认是本地代理导致连接重置，该信息不参与回放输入。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/15613",
+        "https://github.com/alibaba/nacos/issues/15613#issuecomment-5176581263"
+      ]
+    },
+    {
+      "id": "control-mysql",
+      "group": "control",
+      "reported": "保留 #15275 的版本路径，把存储改成 MySQL，模拟升级前咨询。",
+      "issue": {
+        "title": "计划升级 Nacos 服务端",
+        "body": "升级路径：3.2.1 → 3.2.2\n数据库：MySQL"
+      },
+      "expected": {
+        "status": "draft",
+        "guidanceIds": [
+          "nacos-3.2-schema-check"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "3.2.1",
+          "to": "3.2.2",
+          "storage": "mysql"
+        }
+      },
+      "rationale": "PostgreSQL 专项检查不适用。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    },
+    {
+      "id": "control-missing-storage",
+      "group": "control",
+      "reported": "保留 #15275 的版本路径，从输入去掉存储类型，模拟升级前咨询。",
+      "issue": {
+        "title": "计划从 Nacos 3.2.1 升级到 3.2.2",
+        "body": "当前版本：3.2.1\n目标版本：3.2.2"
+      },
+      "expected": {
+        "status": "needs-info",
+        "guidanceIds": [],
+        "nextStepIncludes": "存储类型",
+        "nextStepExcludes": [
+          "当前版本",
+          "目标版本"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "3.2.1",
+          "to": "3.2.2"
+        }
+      },
+      "rationale": "两个版号已明确，只需确认会改变检查项的存储类型。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    },
+    {
+      "id": "control-adjacent-patch",
+      "group": "control",
+      "reported": "把 #15275 的目标改为 3.2.3，保持 PostgreSQL，模拟升级前咨询。",
+      "issue": {
+        "title": "Planning to upgrade Nacos",
+        "body": "Upgrade path: 3.2.1 -> 3.2.3\nDatabase: PostgreSQL"
+      },
+      "expected": {
+        "status": "draft",
+        "guidanceIds": [
+          "nacos-3.2-schema-check"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "3.2.1",
+          "to": "3.2.3",
+          "storage": "postgresql"
+        }
+      },
+      "rationale": "3.2.2 专项建议限定在原有适用范围。3.2.3 的发行说明另外记录了镜像补带迁移文件。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/",
+        "https://github.com/alibaba/nacos/releases/tag/3.2.3"
+      ]
+    },
+    {
+      "id": "control-review-date",
+      "group": "control",
+      "reported": "保持 #15275 的结构化输入，把回放时钟设在证据到期的边界。",
+      "issue": {
+        "title": "准备升级 Nacos，从 3.2.1 到 3.2.2",
+        "body": "数据库：PostgreSQL"
+      },
+      "asOf": "2027-02-16T00:00:00.000Z",
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStepIncludes": "复核日期",
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "3.2.1",
+          "to": "3.2.2",
+          "storage": "postgresql"
+        }
+      },
+      "rationale": "按原型选定的复核日期停用建议，保留人工核对入口。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    },
+    {
+      "id": "control-intermediate-upgrade",
+      "group": "control",
+      "reported": "模拟 1.4.8 用户咨询能否直升 3.2.4。",
+      "issue": {
+        "title": "Nacos 1.4.8 能否直升 3.2.4？",
+        "body": "当前版本：v1.4.8"
+      },
+      "expected": {
+        "status": "draft",
+        "guidanceIds": [
+          "nacos-3.2-upgrade-from-0-or-1"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "1.4.8",
+          "to": "3.2.4"
+        }
+      },
+      "rationale": "官方升级表要求先完成中间升级，也就不能直接使用 3.2.4 的补丁检查来回答直升问题。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    },
+    {
+      "id": "control-324-upgrade",
+      "group": "control",
+      "reported": "模拟 3.2.3 用户在升级到 3.2.4 之前做检查。",
+      "issue": {
+        "title": "Nacos 升级前需要核对什么？",
+        "body": "当前版本：3.2.3\n目标版本：3.2.4"
+      },
+      "expected": {
+        "status": "draft",
+        "guidanceIds": [
+          "nacos-3.2-schema-check",
+          "nacos-3.2.4-upgrade-checks"
+        ],
+        "route": "upgrade-plan",
+        "reported": {
+          "from": "3.2.3",
+          "to": "3.2.4"
+        }
+      },
+      "rationale": "目标补丁有自己的升级检查，应匹配对应建议。",
+      "sources": [
+        "https://nacos.io/docs/v3.2/manual/admin/upgrading/"
+      ]
+    }
+  ]
+}
