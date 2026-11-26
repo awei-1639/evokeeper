@@ -1,9 +1,16 @@
 import {
+  DEPLOYMENT_GUIDANCE_VERSION,
+  previewNacosDeployment,
   previewNacosUpgrade,
   UPGRADE_GUIDANCE_VERSION,
   type NacosUpgradeInput,
   type NacosUpgradePreview,
 } from "./maintenance-preview";
+
+export interface PreviewNacosIssueOptions {
+  /** 开启高频部署排障检查（#15870/#15851/#15836）；默认关闭以保持 v1-v4 升级回放基线可复现 */
+  includeDeploymentGuidance?: boolean;
+}
 
 export const ISSUE_ROUTING_VERSION = "nacos-issue-routing-v3";
 
@@ -150,13 +157,41 @@ const REVIEW_NEXT_STEPS = {
   "manual-review": "请维护者确认问题类型后，再选择排查流程。",
 };
 
-export function previewNacosIssue(issue: NacosIssueText, now = new Date()): NacosIssuePreview {
+export function previewNacosIssue(
+  issue: NacosIssueText,
+  now = new Date(),
+  options: PreviewNacosIssueOptions = {}
+): NacosIssuePreview {
   const lines = issueLines(issue);
   const route = routeIssue(lines);
   const { reported, conflicting } = readEnvironment(lines);
   const base = { routingVersion: ISSUE_ROUTING_VERSION, catalogVersion: UPGRADE_GUIDANCE_VERSION, reported };
 
   if (route !== "upgrade-plan") {
+    if (options.includeDeploymentGuidance) {
+      const deploy = previewNacosDeployment(lines.join("\n"), now);
+      const deployRoute: NacosIssueRoute = route === "manual-review" ? "deployment" : route;
+      if (deploy.expired) {
+        return {
+          ...base,
+          catalogVersion: DEPLOYMENT_GUIDANCE_VERSION,
+          route: deployRoute,
+          status: "needs-review",
+          nextStep: "匹配的部署排障证据已到复核日期，请先重新核对对应参考资料。",
+          guidance: [],
+        };
+      }
+      if (deploy.guidance.length > 0) {
+        return {
+          ...base,
+          catalogVersion: DEPLOYMENT_GUIDANCE_VERSION,
+          route: deployRoute,
+          status: "draft",
+          nextStep: "请维护者结合集群日志与配置文件核对以下高频排障建议。",
+          guidance: deploy.guidance,
+        };
+      }
+    }
     return { ...base, route, status: "needs-review", nextStep: REVIEW_NEXT_STEPS[route], guidance: [] };
   }
   if (conflicting) {

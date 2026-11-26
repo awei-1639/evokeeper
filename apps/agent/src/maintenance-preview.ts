@@ -1,4 +1,5 @@
 export const UPGRADE_GUIDANCE_VERSION = "nacos-upgrade-2026-11-18";
+export const DEPLOYMENT_GUIDANCE_VERSION = "nacos-deployment-2026-11-26";
 
 export const NACOS_STORAGE_TYPES = ["postgresql", "mysql", "embedded", "other"] as const;
 type NacosStorage = (typeof NACOS_STORAGE_TYPES)[number];
@@ -10,7 +11,7 @@ export interface NacosUpgradeInput {
   storage?: NacosStorage;
 }
 
-interface Guidance {
+export interface Guidance {
   id: string;
   advice: string;
   sources: readonly string[];
@@ -109,4 +110,62 @@ export function previewNacosUpgrade(input: NacosUpgradeInput, now = new Date()):
     nextStep: "请维护者结合部署方式和目标版本发行说明核对以下建议。",
     guidance,
   };
+}
+
+const DEPLOYMENT_WINDOW = { checkedOn: "2026-11-26", reviewBy: "2027-02-24" };
+
+const CLUSTER_EMBEDDED_DERBY: Guidance = {
+  ...DEPLOYMENT_WINDOW,
+  id: "nacos-3.2-cluster-embedded-derby",
+  advice: "Nacos 多节点集群不支持使用内置 Derby 作为持久化存储，且 3.2.x 启动迁移会校验 config_info/namespace。请确认是否误用内置 Derby 跑集群（集群部署应切换外置 MySQL/PostgreSQL），并核对迁移预检失败前的表结构状态。",
+  sources: ["https://github.com/alibaba/nacos/issues/15870"],
+};
+
+const NON_MYSQL_DRIVER_CLASS: Guidance = {
+  ...DEPLOYMENT_WINDOW,
+  id: "nacos-3.x-non-mysql-driver-class",
+  advice: "切换 PostgreSQL/Oracle 等非 MySQL 外置数据源时，若报错仍指向 com.mysql.cj.jdbc.Driver，请检查 application.properties 中是否显式配置了对应的 db.pool.config.driverClassName（例如 org.postgresql.Driver）及对应方言插件包。",
+  sources: ["https://github.com/alibaba/nacos/issues/15851"],
+};
+
+const CLUSTER_PLUGIN_AVAILABILITY: Guidance = {
+  ...DEPLOYMENT_WINDOW,
+  id: "nacos-3.2-cluster-plugin-availability",
+  advice: "3.2.x 集群控制台插件可用性仅显示本节点（如 1/3、self=true 而远端 false）时，请核对各节点的 cluster.conf 成员地址、节点间通信端口（8848/9848/7848）连通性，以及各节点插件配置与鉴权开关是否一致。",
+  sources: ["https://github.com/alibaba/nacos/issues/15836"],
+};
+
+const DERBY_MIGRATE_ERROR_RE = /\[migrate\]\s*config_info\s+namespace\s+migrate\s+pre\s+check\s+failed/i;
+const DERBY_CLUSTER_LINE_RE = /(?=.*(?:集群|cluster))(?=.*(?:derby|embedded))(?=.*(?:报错|失败|error|failed))/i;
+const DRIVER_MISMATCH_LINE_RE = /claims to not accept jdbcUrl|(?=.*(?:driver-class-name|driverClassName))(?=.*(?:postgresql|oracle|dm|kingbase))(?=.*(?:datasource|jdbc|启动失败|load jdbc\.properties error|缺少))/i;
+const PLUGIN_AVAILABILITY_LINE_RE = /\/v3\/console\/plugin\/availability|(?=.*plugin)(?=.*1\s*\/\s*[2-9]\d*)(?=.*(?:node|节点|self=true|remote))/i;
+const PROPOSAL_TITLE_RE = /^\s*\[(?:refactor|proposal|rfc)\]/i;
+
+/** 匹配高频部署排障签名（#15870 / #15851 / #15836），按行匹配防长提案误命中，仅作只读草稿核对 */
+export function previewNacosDeployment(
+  text: string,
+  now = new Date()
+): { guidance: readonly Guidance[]; expired: boolean } {
+  const lines = text.split(/\r?\n/);
+  if (PROPOSAL_TITLE_RE.test(lines[0] ?? "")) {
+    return { guidance: [], expired: false };
+  }
+
+  const matched: Guidance[] = [];
+  if (lines.some((line) => DERBY_MIGRATE_ERROR_RE.test(line) || DERBY_CLUSTER_LINE_RE.test(line))) {
+    matched.push(CLUSTER_EMBEDDED_DERBY);
+  }
+  if (lines.some((line) => DRIVER_MISMATCH_LINE_RE.test(line))) {
+    matched.push(NON_MYSQL_DRIVER_CLASS);
+  }
+  if (lines.some((line) => PLUGIN_AVAILABILITY_LINE_RE.test(line))) {
+    matched.push(CLUSTER_PLUGIN_AVAILABILITY);
+  }
+  if (matched.length === 0) return { guidance: [], expired: false };
+
+  const today = now.toISOString().slice(0, 10);
+  if (matched.some((entry) => today >= entry.reviewBy)) {
+    return { guidance: [], expired: true };
+  }
+  return { guidance: matched, expired: false };
 }

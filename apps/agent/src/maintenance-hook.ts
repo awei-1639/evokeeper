@@ -59,7 +59,8 @@ export function createMaintenanceShadowHandle(
     try {
       const preview = previewNacosIssue(
         { title: event.title, body: event.body },
-        now()
+        now(),
+        { includeDeploymentGuidance: true }
       );
       const guidanceIds = preview.guidance.map((entry) => entry.id).join(",") || "none";
       const baseSeq = Math.max(0, ...result.steps.map((step) => step.seq));

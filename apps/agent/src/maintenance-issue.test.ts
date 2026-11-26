@@ -154,4 +154,52 @@ describe("Nacos issue 原文分流", () => {
       guidance: [],
     });
   });
+
+  it("开启部署排障开关后可命中 Derby 集群、驱动缺失与插件可用性三类高频问题", () => {
+    const derby = previewNacosIssue(
+      {
+        title: "[migrate] config_info namespace migrate pre check failed",
+        body: "nacos3.2.4集群启动，用derby库，会报错[migrate] config_info namespace migrate pre check failed的错误",
+      },
+      new Date("2026-11-26T12:00:00Z"),
+      { includeDeploymentGuidance: true }
+    );
+    expect(derby.route).toBe("deployment");
+    expect(derby.status).toBe("draft");
+    expect(derby.guidance.map((g) => g.id)).toContain("nacos-3.2-cluster-embedded-derby");
+
+    const driver = previewNacosIssue(
+      {
+        title: "使用 PostgreSQL 数据源启动失败",
+        body: "Driver com.mysql.cj.jdbc.Driver claims to not accept jdbcUrl, jdbc:postgresql://127.0.0.1:5432/nacos",
+      },
+      new Date("2026-11-26T12:00:00Z"),
+      { includeDeploymentGuidance: true }
+    );
+    expect(driver.status).toBe("draft");
+    expect(driver.guidance.map((g) => g.id)).toContain("nacos-3.x-non-mysql-driver-class");
+
+    const plugin = previewNacosIssue(
+      {
+        title: "Plugin availability API returns only self=true and all remote nodes=false in Nacos 3.2.4 cluster",
+        body: "querying /v3/console/plugin/availability reports 1 / 3 nodes",
+      },
+      new Date("2026-11-26T12:00:00Z"),
+      { includeDeploymentGuidance: true }
+    );
+    expect(plugin.route).toBe("deployment");
+    expect(plugin.status).toBe("draft");
+    expect(plugin.guidance.map((g) => g.id)).toContain("nacos-3.2-cluster-plugin-availability");
+
+    const proposal = previewNacosIssue(
+      {
+        title: "[Refactor] Unify AI resource consumption across ARD",
+        body: "In cluster mode we considered embedded storage.\nAnother section mentions error handling for derby.",
+      },
+      new Date("2026-11-26T12:00:00Z"),
+      { includeDeploymentGuidance: true }
+    );
+    expect(proposal.status).toBe("needs-review");
+    expect(proposal.guidance).toEqual([]);
+  });
 });

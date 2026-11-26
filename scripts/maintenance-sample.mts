@@ -5,7 +5,7 @@ import { UPGRADE_GUIDANCE_VERSION } from "../apps/agent/src/maintenance-preview.
 
 const { values } = parseArgs({
   args: process.argv.slice(process.argv[2] === "--" ? 3 : 2),
-  options: { input: { type: "string" }, "as-of": { type: "string" } },
+  options: { input: { type: "string" }, "as-of": { type: "string" }, deployment: { type: "boolean", default: false } },
 });
 if (!values.input || !values["as-of"]) {
   throw new Error("用法：pnpm maintenance:sample --input=issues.local.jsonl --as-of=2026-11-19T00:00:00+08:00");
@@ -35,7 +35,11 @@ const issues = input.split(/\r?\n/).map(readIssue);
 if (new Set(issues.map(({ number }) => number)).size !== issues.length) throw new Error("样本存在重复 issue 编号");
 
 const rows = issues.map(({ number, title, body }) => {
-  const preview = previewNacosIssue({ title, body }, now);
+  const preview = previewNacosIssue(
+    { title, body },
+    now,
+    values.deployment ? { includeDeploymentGuidance: true } : {}
+  );
   const text = `${title}\n${body}`;
   const upgradeMention = UPGRADE_MENTION.test(text);
   return {

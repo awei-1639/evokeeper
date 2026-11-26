@@ -106,4 +106,22 @@ describe("createMaintenanceShadowHandle: 影子模式集成", () => {
     expect(result.escalated).toBe(false);
     expect(result.steps).toHaveLength(2);
   });
+
+  it("影子模式自动开启部署排障诊断（不改变动作）", async () => {
+    const handle = createMaintenanceShadowHandle({ now: () => new Date("2026-11-26T12:00:00Z") });
+    const result = await handle(
+      {
+        repo: "alibaba/nacos",
+        issueNumber: 15870,
+        title: "[migrate] config_info namespace migrate pre check failed",
+        body: "nacos3.2.4集群启动，用derby库报错",
+      },
+      { llm: mockTriageLlm() }
+    );
+    expect(result.actions).toEqual([{ kind: "addLabels", labels: ["question"] }]);
+    expect(result.maintenanceShadow?.status).toBe("draft");
+    expect(result.maintenanceShadow?.guidance.map((g) => g.id)).toContain(
+      "nacos-3.2-cluster-embedded-derby"
+    );
+  });
 });
