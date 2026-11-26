@@ -1,10 +1,12 @@
 import { Fragment } from "react";
 import { exists, readJsonl } from "@/lib/data";
+import { recordShadowFeedback } from "../releases/actions";
 
 export const dynamic = "force-dynamic";
 
 /** 轨迹来源：线上 = webhook 真实投递；重放 = 重放器冷启动产物；历史 = 早期评测引导轨迹 */
 type Source = "线上" | "重放" | "历史";
+type FilterKind = Source | "影子";
 
 interface StepView {
   seq: number;
@@ -31,6 +33,7 @@ interface TraceView {
   escalated: boolean;
   steps: StepView[];
   commentExcerpt: string;
+  shadowSummary: string | null;
 }
 
 function loadTrace(file: string, source: Source): TraceView[] {
@@ -54,6 +57,7 @@ function loadTrace(file: string, source: Source): TraceView[] {
         toolSummary: String(s["toolSummary"] ?? ""),
       })
     );
+    const shadowStep = steps.find((s) => s.toolSummary.startsWith("maintenance-shadow:"));
     return {
       id: String(row["id"] ?? ""),
       repo: String(row["repo"] ?? ""),
@@ -70,6 +74,7 @@ function loadTrace(file: string, source: Source): TraceView[] {
         comment && typeof comment["body"] === "string"
           ? (comment["body"] as string).replace(/\s+/g, " ").slice(0, 160)
           : "",
+      shadowSummary: shadowStep ? shadowStep.toolSummary : null,
     };
   });
 }
@@ -94,25 +99,37 @@ export default async function TracesPage({
   // 线上轨迹与历史轨迹同库，判别依据 = 目标仓库（Bot 只装在 awei-1639/evokeeper）
   for (const t of all) if (t.repo === "awei-1639/evokeeper" && t.source === "历史") t.source = "线上";
 
-  const counts = {
+  const counts: Record<FilterKind, number> = {
     线上: all.filter((t) => t.source === "线上").length,
     重放: all.filter((t) => t.source === "重放").length,
     历史: all.filter((t) => t.source === "历史").length,
+    影子: all.filter((t) => t.shadowSummary !== null).length,
   };
-  const filter = sourceParam && sourceParam in counts ? (sourceParam as Source) : null;
-  const traces = (filter ? all.filter((t) => t.source === filter) : all)
+  const filter = sourceParam && sourceParam in counts ? (sourceParam as FilterKind) : null;
+  const traces = (
+    filter === "影子"
+      ? all.filter((t) => t.shadowSummary !== null)
+      : filter
+        ? all.filter((t) => t.source === filter)
+        : all
+  )
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
     .slice(0, filter ? 500 : 300);
   const totalCost = traces.reduce((a, t) => a + t.totalCost, 0);
+
+  const shadowFeedbacks = new Map<string, string>();
+  for (const fb of readJsonl("datasets/maintenance/shadow-feedback.jsonl")) {
+    shadowFeedbacks.set(String(fb["traceId"] ?? ""), String(fb["verdict"] ?? ""));
+  }
 
   return (
     <>
       <h1>轨迹查看器</h1>
       <p className="muted">
-        R3：每次处理的每一步（模型/提示词版本/tokens/成本/耗时）都留痕。展开行查看 TraceStep 明细与动作内容。
+        R3：每次处理的每一步（模型/提示词版本/tokens/成本/耗时）都留痕。展开行查看 TraceStep 明细、动作内容与维护建议影子预览。
       </p>
       <p>
-        {(["线上", "重放", "历史"] as Source[]).map((s, i) => (
+        {(["线上", "重放", "历史", "影子"] as FilterKind[]).map((s, i) => (
           <span key={s}>
             {i > 0 && " · "}
             {filter === s ? (
@@ -201,6 +218,38 @@ export default async function TracesPage({
                           <p className="muted" style={{ margin: "6px 0 0" }}>
                             评论动作：{t.commentExcerpt}…
                           </p>
+                        )}
+                        {t.shadowSummary && (
+                          <div style={{ margin: "8px 0 0", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                            <span className="tag">shadow</span>
+                            <code>{t.shadowSummary}</code>
+                            {shadowFeedbacks.has(t.id) ? (
+                              <span className={`tag ${shadowFeedbacks.get(t.id) === "adopt" ? "ok" : "bad"}`}>
+                                {shadowFeedbacks.get(t.id) === "adopt" ? "已采纳" : "已驳回"}
+                              </span>
+                            ) : (
+                              <form
+                                style={{ display: "inline-flex", gap: 6 }}
+                                action={async (fd: FormData) => {
+                                  "use server";
+                                  const op = String(fd.get("op"));
+                                  await recordShadowFeedback(
+                                    t.id,
+                                    `${t.repo}#${t.issueNumber}`,
+                                    t.shadowSummary ?? "",
+                                    op === "adopt" ? "adopt" : "reject"
+                                  );
+                                }}
+                              >
+                                <button name="op" value="adopt" className="tag ok" style={{ cursor: "pointer" }}>
+                                  采纳建议
+                                </button>
+                                <button name="op" value="reject" className="tag bad" style={{ cursor: "pointer" }}>
+                                  驳回建议
+                                </button>
+                              </form>
+                            )}
+                          </div>
                         )}
                         <p className="muted" style={{ margin: "4px 0 0" }}>
                           agent {t.agentVersion}

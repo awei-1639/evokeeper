@@ -1,23 +1,24 @@
 "use server";
 
 /**
- * 发布控制台的写动作（W7 v1）：候选经验的人工评审。
- * 约束：只流转状态（proposed → approved / rejected）；真正的发布必须
- * 走 worker 的 createRelease（门禁 PASSED + approved + diff 三校验，§8）。
+ * 发布与影子评审控制台写动作（W7）：
+ * 1. 候选经验评审：approveCandidate / rejectCandidate（proposed → approved / rejected）
+ * 2. 灰度与回滚操作：promoteRelease / rollbackRelease（走 worker 状态机与 JSONL 账本）
+ * 3. 影子维护建议反馈：recordShadowFeedback（将维护者采纳/驳回写入 shadow-feedback.jsonl）
  */
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import path from "node:path";
 import { revalidatePath } from "next/cache";
-import { JsonlCandidateStore } from "@evokeeper/worker";
+import { createRollback, JsonlCandidateStore, JsonlReleaseStore } from "@evokeeper/worker";
+import { REPO_ROOT } from "@/lib/data";
 
-const CANDIDATES_FILE = "datasets/candidates/candidates.jsonl";
-
-function store() {
-  // cwd = apps/web，仓库根在上两级
-  return new JsonlCandidateStore(`../../${CANDIDATES_FILE}`);
-}
+const CANDIDATES_FILE = path.join(REPO_ROOT, "datasets/candidates/candidates.jsonl");
+const RELEASES_FILE = path.join(REPO_ROOT, "datasets/releases/releases.jsonl");
+const SHADOW_FEEDBACK_FILE = path.join(REPO_ROOT, "datasets/maintenance/shadow-feedback.jsonl");
 
 export async function approveCandidate(id: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    await store().updateStatus(id, "approved");
+    await new JsonlCandidateStore(CANDIDATES_FILE).updateStatus(id, "approved");
     revalidatePath("/releases");
     return { ok: true };
   } catch (e) {
@@ -27,8 +28,74 @@ export async function approveCandidate(id: string): Promise<{ ok: boolean; error
 
 export async function rejectCandidate(id: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    await store().updateStatus(id, "rejected");
+    await new JsonlCandidateStore(CANDIDATES_FILE).updateStatus(id, "rejected");
     revalidatePath("/releases");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function promoteRelease(version: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const store = new JsonlReleaseStore(RELEASES_FILE);
+    const current = await store.get(version);
+    if (!current) return { ok: false, error: `版本不存在：${version}` };
+    if (current.status !== "canary") {
+      return { ok: false, error: `仅 canary 状态可转全量（当前 ${current.status}）` };
+    }
+    await store.updateStatus(version, "full");
+    revalidatePath("/releases");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function rollbackRelease(version: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const store = new JsonlReleaseStore(RELEASES_FILE);
+    const failed = await store.get(version);
+    if (!failed) return { ok: false, error: `版本不存在：${version}` };
+    const all = await store.list();
+    const restoreFrom = all.find((r) => r.version !== version && r.status === "full");
+
+    await store.updateStatus(version, "rolled_back");
+    if (restoreFrom) {
+      const nextVersion = `${version}-rollback-${Date.now()}`;
+      const { rollback } = createRollback(failed, restoreFrom, nextVersion);
+      await store.append(rollback);
+    }
+    revalidatePath("/releases");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function recordShadowFeedback(
+  traceId: string,
+  issueRef: string,
+  shadowSummary: string,
+  verdict: "adopt" | "reject"
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    mkdirSync(path.dirname(SHADOW_FEEDBACK_FILE), { recursive: true });
+    if (!existsSync(SHADOW_FEEDBACK_FILE)) {
+      appendFileSync(SHADOW_FEEDBACK_FILE, "", "utf8");
+    }
+    appendFileSync(
+      SHADOW_FEEDBACK_FILE,
+      JSON.stringify({
+        traceId,
+        issueRef,
+        shadowSummary,
+        verdict,
+        reviewedAt: new Date().toISOString(),
+      }) + "\n",
+      "utf8"
+    );
+    revalidatePath("/traces");
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };

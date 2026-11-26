@@ -1,5 +1,5 @@
 import { exists, readJsonl } from "@/lib/data";
-import { approveCandidate, rejectCandidate } from "./actions";
+import { approveCandidate, promoteRelease, rejectCandidate, rollbackRelease } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -98,14 +98,16 @@ export default function ReleasesPage() {
               <th>灰度范围</th>
               <th>回滚自</th>
               <th>发布时间</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody>
             {releases.map((r) => {
+              const version = String(r["version"]);
               const status = String(r["status"]);
               return (
-                <tr key={String(r["version"])}>
-                  <td>{String(r["version"])}</td>
+                <tr key={version}>
+                  <td>{version}</td>
                   <td>{String(r["candidateId"])}</td>
                   <td>
                     <span className={`tag ${status === "rolled_back" ? "bad" : status === "full" ? "ok" : ""}`}>
@@ -115,6 +117,32 @@ export default function ReleasesPage() {
                   <td>{String(r["canaryScope"] ?? "—")}</td>
                   <td>{r["rollbackOf"] ? String(r["rollbackOf"]) : "—"}</td>
                   <td>{String(r["releasedAt"]).slice(0, 19).replace("T", " ")}</td>
+                  <td>
+                    {status === "rolled_back" ? (
+                      "—"
+                    ) : (
+                      <form
+                        style={{ display: "flex", gap: 6 }}
+                        action={async (fd: FormData) => {
+                          "use server";
+                          const v = String(fd.get("version"));
+                          const op = String(fd.get("op"));
+                          if (op === "promote") await promoteRelease(v);
+                          else await rollbackRelease(v);
+                        }}
+                      >
+                        <input type="hidden" name="version" value={version} />
+                        {status === "canary" && (
+                          <button name="op" value="promote" className="tag ok" style={{ cursor: "pointer" }}>
+                            转全量
+                          </button>
+                        )}
+                        <button name="op" value="rollback" className="tag bad" style={{ cursor: "pointer" }}>
+                          回滚
+                        </button>
+                      </form>
+                    )}
+                  </td>
                 </tr>
               );
             })}
