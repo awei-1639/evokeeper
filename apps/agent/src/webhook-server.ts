@@ -26,6 +26,7 @@ import {
 } from "./github-client";
 import { githubAppAuthFromEnv } from "./github-app-auth";
 import { createQaAwareHandle } from "./qa-hook";
+import { createMaintenanceShadowHandle } from "./maintenance-hook";
 import { createLlm, liveModelConfigFromEnv } from "@evokeeper/llm";
 import { JsonlAuditStore, type AuditStore } from "@evokeeper/gateway";
 
@@ -206,6 +207,8 @@ if (isMain) {
   } catch (err) {
     log(`[qa] 语料加载失败，问答钩子停用（分诊不受影响）：${String(err).slice(0, 120)}`);
   }
+  // 维护建议影子钩子：只读生成建议并写入 TraceStep，不修改动作（R1/R2/R3）
+  handle = createMaintenanceShadowHandle({ handle, log });
 
   // 只绑回环：cloudflared 从 localhost 转入，公网唯一入口是带验签的隧道；
   // listen(port) 默认绑 0.0.0.0 会把无鉴权的 healthz / 未签名 webhook 暴露到局域网
@@ -213,7 +216,7 @@ if (isMain) {
     port,
     traceStore,
     log,
-    ...(handle ? { handle } : {}),
+    handle,
   }).listen(port, "127.0.0.1", () => {
     console.log(`EvoKeeper webhook 接入已启动: http://127.0.0.1:${port}/webhook (healthz: /healthz, 仅回环)`);
     console.log(`[trace] 轨迹落库 -> datasets/traces/traces.jsonl`);
