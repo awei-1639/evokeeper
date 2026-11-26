@@ -23,7 +23,7 @@ jobs:
         run: pnpm install --no-frozen-lockfile
 
       - name: Typecheck
-        run: pnpm -r typecheck
+        run: pnpm -r typecheck && pnpm typecheck:scripts
 
       # 根级 vitest 是真实测试套件（各包 test 脚本为占位），不要改成 pnpm -r test
       - name: Test

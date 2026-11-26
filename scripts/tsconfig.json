@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "./eval-release.mts",
+    "./eval-tp15.mts",
+    "./scan-daily.mts",
+    "./maintenance-preview.mts",
+    "./maintenance-replay.mts",
+    "./maintenance-sample.mts",
+    "./maintenance-feedback.mts"
+  ]
+}
