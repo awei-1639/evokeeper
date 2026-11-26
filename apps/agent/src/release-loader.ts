@@ -39,8 +39,8 @@ export function loadReleasesFromJsonl(filePath: string): ReleaseVersion[] {
 
 export function selectActiveRelease(releases: readonly ReleaseVersion[]): ReleaseVersion | null {
   const ordered = releases
-    .map((item, idx) => ({ item, idx }))
-    .sort((a, b) => b.item.releasedAt.localeCompare(a.item.releasedAt) || b.idx - a.idx)
+    .map((item, idx) => ({ item, idx, ts: Date.parse(item.releasedAt) || 0 }))
+    .sort((a, b) => b.ts - a.ts || b.idx - a.idx)
     .map((entry) => entry.item);
   return ordered.find((item) => item.status === "full" || item.status === "canary") ?? null;
 }

@@ -18,6 +18,9 @@ import { RestGithubClient, StaticToken } from "../apps/agent/src/github-client";
 import { JsonlTraceStore } from "../apps/agent/src/trace-store";
 import { judgeTrace } from "../apps/worker/src/judge";
 import { scanReactions, type ProcessedIssue } from "../apps/worker/src/reaction-collector";
+import { evaluateActiveCanaries } from "../apps/worker/src/canary-evaluator";
+import { DEFAULT_RELEASES_PATH, JsonlReleaseStore } from "../apps/worker/src/release-store";
+import type { JudgedTrace } from "@evokeeper/core";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -71,12 +74,14 @@ console.log(`== scan:daily == 待扫 ${processed.length} 条（窗口 14 天，b
 const scans = await scanReactions(client, processed);
 
 const verdicts = { failure: 0, success: 0, unclear: 0 };
+const judgedList: JudgedTrace[] = [];
 const lines: string[] = [];
 for (let i = 0; i < traces.length; i++) {
   const trace = traces[i];
   const signals = scans[i]?.signals ?? [];
   const judged = judgeTrace(trace, signals);
   verdicts[judged.verdict]++;
+  judgedList.push(judged);
   lines.push(JSON.stringify(judged));
   if (judged.verdict !== "unclear") {
     console.log(`  ${trace.id} #${trace.issueNumber} → ${judged.verdict}（${signals.map((s) => s.kind).join(", ")}）`);
@@ -89,3 +94,21 @@ console.log(
   `\n完成：failure ${verdicts.failure} / success ${verdicts.success} / unclear ${verdicts.unclear}` +
     `\nJudgedTrace 已写入: ${OUT_FILE}（verdict≠unclear 的部分是整理管线输入）`
 );
+
+const releasesFile = resolve(ROOT, DEFAULT_RELEASES_PATH);
+const applyCanary = argv.includes("--apply-canary");
+if (existsSync(releasesFile)) {
+  const summaries = await evaluateActiveCanaries({
+    releaseStore: new JsonlReleaseStore(releasesFile),
+    judgedTraces: judgedList,
+    apply: applyCanary,
+  });
+  if (summaries.length > 0) {
+    console.log(`\n== canary 自动巡检 (${applyCanary ? "apply" : "dry-run"}) ==`);
+    for (const s of summaries) {
+      console.log(
+        `  ${s.version}: sample=${s.metrics.sampleSize} correction=${(s.metrics.humanCorrectionRate * 100).toFixed(1)}% escalate=${(s.metrics.escalateRate * 100).toFixed(1)}% negatives=${s.metrics.negativeReactionCount} → ${s.decision}${s.applied ? " [已落盘]" : ""}`
+      );
+    }
+  }
+}
