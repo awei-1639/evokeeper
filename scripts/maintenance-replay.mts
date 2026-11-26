@@ -8,6 +8,7 @@ import {
   type NacosIssueText,
 } from "../apps/agent/src/maintenance-issue.ts";
 import {
+  DEPLOYMENT_GUIDANCE_VERSION,
   previewNacosUpgrade,
   UPGRADE_GUIDANCE_VERSION,
   type NacosUpgradeInput,
@@ -16,7 +17,8 @@ import {
 
 const REGRESSION_GROUPS = ["rule-source", "historical", "control"] as const;
 const INDEPENDENT_GROUPS = ["new-public", "docs-derived"] as const;
-type Group = (typeof REGRESSION_GROUPS | typeof INDEPENDENT_GROUPS)[number];
+const DEPLOYMENT_GROUPS = ["deployment-public", "deployment-control"] as const;
+type Group = (typeof REGRESSION_GROUPS | typeof INDEPENDENT_GROUPS | typeof DEPLOYMENT_GROUPS)[number];
 
 interface ReplayCase {
   id: string;
@@ -48,12 +50,20 @@ const { values } = parseArgs({
   options: { version: { type: "string", default: "v2" } },
 });
 const version = values.version;
-if (version !== "v1" && version !== "v2" && version !== "v3" && version !== "v4") {
-  throw new Error("--version 只支持 v1、v2、v3 或 v4");
+if (version !== "v1" && version !== "v2" && version !== "v3" && version !== "v4" && version !== "v5") {
+  throw new Error("--version 只支持 v1、v2、v3、v4 或 v5");
 }
 const independent = version === "v3" || version === "v4";
-const groups: readonly Group[] = independent ? INDEPENDENT_GROUPS : REGRESSION_GROUPS;
-const fixture = new URL(`../datasets/maintenance/nacos-upgrade-replay-${version}.json`, import.meta.url);
+const isDeployment = version === "v5";
+const groups: readonly Group[] = isDeployment
+  ? DEPLOYMENT_GROUPS
+  : independent
+    ? INDEPENDENT_GROUPS
+    : REGRESSION_GROUPS;
+const fixtureName = isDeployment
+  ? "nacos-deployment-replay-v5.json"
+  : `nacos-upgrade-replay-${version}.json`;
+const fixture = new URL(`../datasets/maintenance/${fixtureName}`, import.meta.url);
 const dataset = JSON.parse(readFileSync(fixture, "utf8")) as ReplayDataset;
 if (dataset.cases.length === 0 || new Set(dataset.cases.map(({ id }) => id)).size !== dataset.cases.length) {
   throw new Error("回放样本不能为空，case ID 必须唯一");
@@ -63,7 +73,9 @@ const cases = dataset.cases.map(({ id, group, reported, input, issue, asOf = dat
   if (!groups.includes(group)) throw new Error(`未知样本分组：${id}`);
   if ((!input && !issue) || (input && issue)) throw new Error(`样本需要且只能提供一种输入：${id}`);
   const now = new Date(asOf);
-  const routed = issue ? previewNacosIssue(issue, now) : undefined;
+  const routed = issue
+    ? previewNacosIssue(issue, now, isDeployment ? { includeDeploymentGuidance: true } : {})
+    : undefined;
   const preview = routed ?? previewNacosUpgrade(input!, now);
   const actual = {
     status: preview.status,
@@ -112,7 +124,7 @@ const summary = groups.map((group) => {
 
 console.log(JSON.stringify({
   datasetVersion: dataset.datasetVersion,
-  catalogVersion: UPGRADE_GUIDANCE_VERSION,
+  catalogVersion: isDeployment ? DEPLOYMENT_GUIDANCE_VERSION : UPGRADE_GUIDANCE_VERSION,
   ...(version !== "v1" && { routingVersion: ISSUE_ROUTING_VERSION }),
   asOf: dataset.asOf,
   summary,

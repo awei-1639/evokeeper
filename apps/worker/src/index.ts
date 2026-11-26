@@ -12,6 +12,7 @@
 export * from "./judge";
 export * from "./consolidate";
 export * from "./shadow-replay";
+export * from "./shadow-feedback";
 export * from "./release";
 export * from "./release-store";
 export * from "./canary-evaluator";
