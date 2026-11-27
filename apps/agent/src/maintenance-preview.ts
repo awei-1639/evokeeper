@@ -136,7 +136,9 @@ const CLUSTER_PLUGIN_AVAILABILITY: Guidance = {
 };
 
 const DERBY_MIGRATE_ERROR_RE = /\[migrate\]\s*config_info\s+namespace\s+migrate\s+pre\s+check\s+failed/i;
-const DERBY_CLUSTER_LINE_RE = /(?=.*(?:集群|cluster))(?=.*(?:derby|embedded))(?=.*(?:报错|失败|error|failed))/i;
+const DERBY_CLUSTER_LINE_RE = /(?=.*(?:集群|\bcluster(?:ed)?\b))(?=.*\bderby\b)/i;
+const DERBY_FAILURE_LINE_RE = /报错|失败|\b(?:error|failed|failure)\b/i;
+const NACOS_32_SERVER_LINE_RE = /(?:\bnacos(?:-server|\s+server)?\s*(?:版本\s*)?|服务端版本|\bserver version)\s*[:：]?\s*v?3\.2\.\d+(?![\w.+-])/i;
 const DRIVER_MISMATCH_LINE_RE = /claims to not accept jdbcUrl|(?=.*(?:driver-class-name|driverClassName))(?=.*(?:postgresql|oracle|dm|kingbase))(?=.*(?:datasource|jdbc|启动失败|load jdbc\.properties error|缺少))/i;
 const PLUGIN_AVAILABILITY_LINE_RE = /\/v3\/console\/plugin\/availability|(?=.*plugin)(?=.*1\s*\/\s*[2-9]\d*)(?=.*(?:node|节点|self=true|remote))/i;
 const PROPOSAL_TITLE_RE = /^\s*\[(?:refactor|proposal|rfc)\]/i;
@@ -152,7 +154,12 @@ export function previewNacosDeployment(
   }
 
   const matched: Guidance[] = [];
-  if (lines.some((line) => DERBY_MIGRATE_ERROR_RE.test(line) || DERBY_CLUSTER_LINE_RE.test(line))) {
+  if (
+    lines.some((line) => NACOS_32_SERVER_LINE_RE.test(line)) &&
+    lines.some((line) => DERBY_CLUSTER_LINE_RE.test(line)) &&
+    lines.some((line) => DERBY_MIGRATE_ERROR_RE.test(line) ||
+      (DERBY_CLUSTER_LINE_RE.test(line) && DERBY_FAILURE_LINE_RE.test(line)))
+  ) {
     matched.push(CLUSTER_EMBEDDED_DERBY);
   }
   if (lines.some((line) => DRIVER_MISMATCH_LINE_RE.test(line))) {

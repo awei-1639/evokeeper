@@ -12,7 +12,7 @@ export interface PreviewNacosIssueOptions {
   includeDeploymentGuidance?: boolean;
 }
 
-export const ISSUE_ROUTING_VERSION = "nacos-issue-routing-v3";
+export const ISSUE_ROUTING_VERSION = "nacos-issue-routing-v4";
 
 export interface NacosIssueText {
   title: string;

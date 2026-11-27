@@ -25,6 +25,13 @@ jobs:
       - name: Typecheck
         run: pnpm -r typecheck && pnpm typecheck:scripts
 
+      - name: Check maintenance replay
+        shell: bash
+        run: |
+          for version in v2 v4 v5 v6; do
+            pnpm --silent maintenance:replay --version="$version" --check
+          done
+
       # 根级 vitest 是真实测试套件（各包 test 脚本为占位），不要改成 pnpm -r test
       - name: Test
         run: pnpm test

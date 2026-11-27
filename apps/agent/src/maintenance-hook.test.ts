@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createLlm, createMockTransport } from "@evokeeper/llm";
 import { createMaintenanceShadowHandle } from "./maintenance-hook";
+import { ISSUE_ROUTING_VERSION } from "./maintenance-issue";
+import { UPGRADE_GUIDANCE_VERSION } from "./maintenance-preview";
 import type { IssueEvent } from "./index";
 
 const FIXED_NOW = () => new Date("2026-11-18T12:00:00Z");
@@ -55,7 +57,7 @@ describe("createMaintenanceShadowHandle: 影子模式集成", () => {
       seq: 2,
       kind: "tool",
       costAmount: 0,
-      promptVersion: "nacos-issue-routing-v3+nacos-upgrade-2026-11-18",
+      promptVersion: `${ISSUE_ROUTING_VERSION}+${UPGRADE_GUIDANCE_VERSION}`,
     });
     expect(shadowStep?.toolSummary).toContain("nacos-3.2.2-postgresql-tenant-id");
   });

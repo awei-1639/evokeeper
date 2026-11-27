@@ -47,21 +47,24 @@ interface ReplayDataset {
 
 const { values } = parseArgs({
   args: process.argv.slice(process.argv[2] === "--" ? 3 : 2),
-  options: { version: { type: "string", default: "v2" } },
+  options: {
+    version: { type: "string", default: "v2" },
+    check: { type: "boolean", default: false },
+  },
 });
 const version = values.version;
-if (version !== "v1" && version !== "v2" && version !== "v3" && version !== "v4" && version !== "v5") {
-  throw new Error("--version 只支持 v1、v2、v3、v4 或 v5");
+if (version !== "v1" && version !== "v2" && version !== "v3" && version !== "v4" && version !== "v5" && version !== "v6") {
+  throw new Error("--version 只支持 v1 至 v6");
 }
 const independent = version === "v3" || version === "v4";
-const isDeployment = version === "v5";
+const isDeployment = version === "v5" || version === "v6";
 const groups: readonly Group[] = isDeployment
   ? DEPLOYMENT_GROUPS
   : independent
     ? INDEPENDENT_GROUPS
     : REGRESSION_GROUPS;
 const fixtureName = isDeployment
-  ? "nacos-deployment-replay-v5.json"
+  ? `nacos-deployment-replay-${version}.json`
   : `nacos-upgrade-replay-${version}.json`;
 const fixture = new URL(`../datasets/maintenance/${fixtureName}`, import.meta.url);
 const dataset = JSON.parse(readFileSync(fixture, "utf8")) as ReplayDataset;
@@ -130,3 +133,13 @@ console.log(JSON.stringify({
   summary,
   cases,
 }, null, 2));
+
+if (values.check) {
+  const failures = cases.filter(({ mismatches }) => mismatches.length > 0);
+  if (failures.length > 0) {
+    for (const { id, mismatches } of failures) {
+      console.error(`${version} ${id}: ${mismatches.join(", ")}`);
+    }
+    process.exitCode = 1;
+  }
+}

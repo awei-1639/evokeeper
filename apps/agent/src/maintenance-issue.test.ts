@@ -202,4 +202,19 @@ describe("Nacos issue 原文分流", () => {
     expect(proposal.status).toBe("needs-review");
     expect(proposal.guidance).toEqual([]);
   });
+
+  it("接受 nacos-server 镜像标签中的 Derby 集群版本", () => {
+    const preview = previewNacosIssue(
+      {
+        title: "[migrate] config_info namespace migrate pre check failed",
+        body: "镜像：nacos/nacos-server:v3.2.4\n集群部署使用 Derby，启动时报错。",
+      },
+      new Date("2026-11-27T00:00:00Z"),
+      { includeDeploymentGuidance: true }
+    );
+
+    expect(preview.reported.serverVersion).toBe("3.2.4");
+    expect(preview.status).toBe("draft");
+    expect(preview.guidance.map(({ id }) => id)).toEqual(["nacos-3.2-cluster-embedded-derby"]);
+  });
 });

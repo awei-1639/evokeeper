@@ -1,0 +1,192 @@
+{
+  "datasetVersion": "nacos-deployment-replay-v6",
+  "catalogVersion": "nacos-deployment-2026-11-26",
+  "routingVersion": "nacos-issue-routing-v4",
+  "asOf": "2026-11-27T00:00:00Z",
+  "summary": [
+    {
+      "group": "deployment-public",
+      "total": 6,
+      "matched": 6,
+      "mismatched": 0,
+      "unexpectedDrafts": 0,
+      "unexpectedQuestions": 0
+    },
+    {
+      "group": "deployment-control",
+      "total": 0,
+      "matched": 0,
+      "mismatched": 0,
+      "unexpectedDrafts": 0,
+      "unexpectedQuestions": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "deploy-pub-15172",
+      "group": "deployment-public",
+      "reported": "Nacos 3.2.1 单机部署 PostgreSQL，命名空间预检失败",
+      "issue": {
+        "title": "Nacos 3.2.1 fails to start with PostgreSQL: config_info namespace migrate pre check failed",
+        "body": "When deploying Nacos 3.2.1 with PostgreSQL, the server fails to start with the error:\n`[migrate] config_info namespace migrate pre check failed`\nPostgreSQL 15+ and an external PostgreSQL plugin were used. The startup command specifies standalone mode."
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "route": "deployment",
+        "status": "needs-review",
+        "guidanceIds": [],
+        "reported": {
+          "storage": "postgresql"
+        }
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "交由维护者排查部署，结合当前服务端版本、存储和初始化配置核对。",
+        "route": "deployment",
+        "reported": {
+          "storage": "postgresql"
+        }
+      },
+      "mismatches": [],
+      "rationale": "已有外置 PostgreSQL 和单机条件。预检错误不足以支持集群 Derby 建议，应交人工核对原始数据库异常。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/15172"
+      ]
+    },
+    {
+      "id": "deploy-pub-14943",
+      "group": "deployment-public",
+      "reported": "Nacos 3.2.0 Docker 启动报告 No DataSource set",
+      "issue": {
+        "title": "3.2.0 启动docker镜像 ERROR [migrate] namespace migrate pre check failed, error=No DataSource set",
+        "body": "日志显示 ConfigMigrateMapperByMysql 和 No DataSource set。正文没有确认内置 Derby 或集群部署。"
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": []
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "交由维护者排查部署，结合当前服务端版本、存储和初始化配置核对。",
+        "route": "deployment",
+        "reported": {}
+      },
+      "mismatches": [],
+      "rationale": "已有数据源初始化失败线索，仍需核对数据源及初始化配置。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/14943"
+      ]
+    },
+    {
+      "id": "deploy-pub-13762",
+      "group": "deployment-public",
+      "reported": "集群 Derby 同类症状，原文缺少服务端版本",
+      "issue": {
+        "title": "ConfigMigrateService#migrate 方法在集群模式部署使用 Derby 内嵌数据库的问题",
+        "body": "集群启动过程中，JRaft 尚未选出 Leader，命名空间迁移预检重试失败。\n[migrate] config_info namespace migrate pre check failed"
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "route": "deployment",
+        "status": "needs-review",
+        "guidanceIds": []
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "交由维护者排查部署，结合当前服务端版本、存储和初始化配置核对。",
+        "route": "deployment",
+        "reported": {
+          "storage": "embedded"
+        }
+      },
+      "mismatches": [],
+      "rationale": "版本未报告。先确认 Nacos 服务端版本，再判断 3.2.x 专项建议能否适用。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/13762"
+      ]
+    },
+    {
+      "id": "deploy-pub-16091",
+      "group": "deployment-public",
+      "reported": "Native 可执行文件在 MySQL 或 PostgreSQL 构建下启动失败",
+      "issue": {
+        "title": "Native executable fails at startup: DataSourceAutoConfiguration has no URL for MySQL or PostgreSQL builds",
+        "body": "Spring Boot auto-configuration tries to create a DataSource without a URL.\n```\nFailed to determine a suitable driver class\n```\nThe reproduction uses a standalone native build from develop."
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": []
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "请维护者确认问题类型后，再选择排查流程。",
+        "route": "manual-review",
+        "reported": {}
+      },
+      "mismatches": [],
+      "rationale": "缺少 URL 与 MySQL 驱动拒绝 PostgreSQL URL 属于不同错误，交人工核对 native 构建和自动配置。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/16091"
+      ]
+    },
+    {
+      "id": "deploy-pub-16093",
+      "group": "deployment-public",
+      "reported": "Native 可执行文件在绑定 HikariCP 属性时启动失败",
+      "issue": {
+        "title": "Native executable: HikariConfig setters are not registered",
+        "body": "Startup throws MissingReflectionRegistrationError when setting a nacos.plugin.datasource.db.pool.config.* property. The report identifies missing HikariCP reachability metadata."
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "status": "needs-review",
+        "guidanceIds": []
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "请维护者确认问题类型后，再选择排查流程。",
+        "route": "manual-review",
+        "reported": {}
+      },
+      "mismatches": [],
+      "rationale": "反射元数据缺失需要核对 native 构建，数据库连接串和驱动缺省规则缺乏适用证据。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/16093"
+      ]
+    },
+    {
+      "id": "deploy-pub-16084",
+      "group": "deployment-public",
+      "reported": "nacos-client 3.3.0 原生镜像缺反射配置",
+      "issue": {
+        "title": "nacos-client 3.3.0 native-image reflect-config is missing ConfigQueryRequest.getLocalMd5()/setLocalMd5()",
+        "body": "Fetching configuration from a GraalVM native client fails because ConfigQueryRequest methods are unavailable for reflection."
+      },
+      "asOf": "2026-11-27T00:00:00Z",
+      "expected": {
+        "route": "manual-review",
+        "status": "needs-review",
+        "guidanceIds": []
+      },
+      "actual": {
+        "status": "needs-review",
+        "guidanceIds": [],
+        "nextStep": "请维护者确认问题类型后，再选择排查流程。",
+        "route": "manual-review",
+        "reported": {}
+      },
+      "mismatches": [],
+      "rationale": "这是客户端构建问题，应交人工复核，服务端排障目录没有对应建议。",
+      "sources": [
+        "https://github.com/alibaba/nacos/issues/16084"
+      ]
+    }
+  ]
+}
